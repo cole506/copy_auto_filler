@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copy Template Filler</title>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --border: #dee2e6;
+    --primary: #4361ee;
+    --primary-hover: #3a56d4;
+    --text: #212529;
+    --text-muted: #6c757d;
+    --accent: #e9ecef;
+    --success: #2d6a4f;
+    --success-bg: #d8f3dc;
+    --highlight: #fff3cd;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus { border-color: var(--primary); }
+
+  textarea::placeholder { color: #adb5bd; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--primary-hover); }
+
+  .btn-secondary {
+    background: var(--accent);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover { background: #dde1e5; }
+
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+  }
+
+  .btn-success:hover { background: #245a40; }
+
+  .btn-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* Placeholder form fields */
+  .field-group {
+    margin-bottom: 1rem;
+  }
+
+  .field-group:last-child { margin-bottom: 0; }
+
+  .field-label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .field-label .bracket {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-input:focus { border-color: var(--primary); }
+
+  /* Output area */
+  .output-box {
+    background: var(--accent);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .output-box .filled {
+    background: var(--highlight);
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--success);
+    color: #fff;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .hidden { display: none; }
+
+  .step-indicator {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 20px;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--text-muted);
+  }
+
+  .empty-state svg {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 0.75rem;
+    opacity: 0.4;
+  }
+
+  .reset-link {
+    color: var(--primary);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: auto;
+  }
+
+  .reset-link:hover { text-decoration: underline; }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Copy Template Filler</h1>
+  <p class="subtitle">Paste your template copy, fill in the placeholders, get finished copy.</p>
+
+  <!-- STEP 1: Paste template -->
+  <div id="step1">
+    <div class="card">
+      <div class="card-title"><span class="step-indicator">1</span> Paste your template</div>
+      <textarea id="templateInput" placeholder="Paste your copy template here...&#10;&#10;Example: Hi [First Name], welcome to [Company]!"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="parseTemplate()">Find Placeholders</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Fill placeholders -->
+  <div id="step2" class="hidden">
+    <div class="card">
+      <div class="header-row">
+        <div class="card-title" style="margin-bottom:0"><span class="step-indicator">2</span> Fill in the details</div>
+        <a class="reset-link" onclick="resetAll()">Start over</a>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin: 0.5rem 0 1rem;">We found <strong id="placeholderCount">0</strong> placeholder(s) in your template.</p>
+      <div id="fieldsContainer"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="generateOutput()">Generate Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Output -->
+  <div id="step3" class="hidden">
+    <div class="card">
+      <div class="header-row">
+        <div class="card-title" style="margin-bottom:0"><span class="step-indicator">3</span> Your finished copy</div>
+        <a class="reset-link" onclick="resetAll()">Start over</a>
+      </div>
+      <div style="margin-top:0.75rem">
+        <div class="output-box" id="outputBox"></div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="copyToClipboard()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy to Clipboard
+          </button>
+          <button class="btn btn-secondary" onclick="backToFill()">Edit Answers</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No placeholders state -->
+  <div id="noPlaceholders" class="hidden">
+    <div class="card">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
+        <p>No <strong>[placeholders]</strong> found in your template.</p>
+        <p style="font-size:0.85rem; margin-top:0.3rem;">Make sure your placeholders use square brackets, like <code>[First Name]</code>.</p>
+        <div class="btn-row" style="justify-content:center; margin-top:1rem;">
+          <button class="btn btn-secondary" onclick="resetAll()">Try Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+  let templateText = '';
+  let placeholders = [];
+
+  function parseTemplate() {
+    templateText = document.getElementById('templateInput').value.trim();
+    if (!templateText) return;
+
+    // Find all unique [Placeholder] patterns
+    const regex = /\[([^\[\]]+)\]/g;
+    const found = new Set();
+    let match;
+    while ((match = regex.exec(templateText)) !== null) {
+      found.add(match[1].trim());
+    }
+
+    placeholders = [...found];
+
+    if (placeholders.length === 0) {
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('noPlaceholders').classList.remove('hidden');
+      return;
+    }
+
+    document.getElementById('placeholderCount').textContent = placeholders.length;
+
+    const container = document.getElementById('fieldsContainer');
+    container.innerHTML = '';
+
+    placeholders.forEach((ph, i) => {
+      const div = document.createElement('div');
+      div.className = 'field-group';
+      div.innerHTML = `
+        <label class="field-label"><span class="bracket">[</span>${ph}<span class="bracket">]</span></label>
+        <input class="field-input" type="text" id="field_${i}" placeholder="Enter value for [${ph}]" />
+      `;
+      container.appendChild(div);
+    });
+
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+
+    // Auto-focus first field
+    const first = document.getElementById('field_0');
+    if (first) first.focus();
+  }
+
+  function generateOutput() {
+    let output = templateText;
+
+    placeholders.forEach((ph, i) => {
+      const val = document.getElementById(`field_${i}`).value || `[${ph}]`;
+      // Replace all instances of this placeholder
+      const escaped = ph.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp('\\[' + escaped + '\\]', 'g');
+      output = output.replace(re, val);
+    });
+
+    // For display, highlight filled values
+    let displayHTML = escapeHTML(output);
+
+    // Also build a plain text version for copying
+    window._plainOutput = output;
+
+    // Highlight the filled-in values in the display
+    placeholders.forEach((ph, i) => {
+      const val = document.getElementById(`field_${i}`).value;
+      if (val) {
+        const escapedVal = escapeHTML(val);
+        // Wrap filled values in highlight spans
+        displayHTML = displayHTML.split(escapedVal).join(`<span class="filled">${escapedVal}</span>`);
+      }
+    });
+
+    document.getElementById('outputBox').innerHTML = displayHTML;
+
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step3').classList.remove('hidden');
+  }
+
+  function escapeHTML(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function copyToClipboard() {
+    const text = window._plainOutput || document.getElementById('outputBox').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast();
+    }).catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast();
+    });
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function backToFill() {
+    document.getElementById('step3').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+  }
+
+  function resetAll() {
+    document.getElementById('templateInput').value = '';
+    document.getElementById('fieldsContainer').innerHTML = '';
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step3').classList.add('hidden');
+    document.getElementById('noPlaceholders').classList.add('hidden');
+    templateText = '';
+    placeholders = [];
+  }
+
+  // Allow Enter in fields to jump to next, and Enter on last to generate
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.classList.contains('field-input')) {
+      e.preventDefault();
+      const inputs = document.querySelectorAll('.field-input');
+      const idx = Array.from(inputs).indexOf(e.target);
+      if (idx < inputs.length - 1) {
+        inputs[idx + 1].focus();
+      } else {
+        generateOutput();
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
